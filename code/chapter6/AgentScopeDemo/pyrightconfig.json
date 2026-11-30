@@ -1,0 +1,12 @@
+{
+  "venvPath": ".",
+  "venv": ".venv-as1",
+  "pythonVersion": "3.12",
+  "extraPaths": ["."],
+  "typeCheckingMode": "basic",
+  "reportArgumentType": "none",
+  "reportAssignmentType": "none",
+  "reportAttributeAccessIssue": "none",
+  "reportCallIssue": "none",
+  "reportReturnType": "none"
+}

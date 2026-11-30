@@ -1,0 +1,19 @@
+{
+  "migrated_version": "3.0.0",
+  "finalized": false,
+  "appliedAt": "2026-11-27T10:27:57.401Z",
+  "log": [
+    {
+      "action": "skipped:missing",
+      "from": "/Users/blizzard/Documents/ai/hello-agents/code/chapter6/AgentScopeDemo/.unipi/config/compactor.json"
+    },
+    {
+      "action": "skipped:missing",
+      "from": "/Users/blizzard/Documents/ai/hello-agents/code/chapter6/AgentScopeDemo/.unipi/fusion-preset.json"
+    },
+    {
+      "action": "skipped:missing",
+      "from": "/Users/blizzard/Documents/ai/hello-agents/code/chapter6/AgentScopeDemo/.unipi/config/background-tasks.json"
+    }
+  ]
+}
