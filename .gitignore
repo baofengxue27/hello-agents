@@ -167,3 +167,6 @@ test_*.py
 !test_tools.py
 .workbuddy/
 memory/
+
+# AutoGen 智能体生成的代码产物
+code/chapter6/AutoGenDemo/generated/

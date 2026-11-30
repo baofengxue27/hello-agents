@@ -21,36 +21,64 @@
 
 ## 🛠️ 环境准备
 
-### 1. 安装依赖
+### 1. 安装依赖（AgentScope 1.x 独立环境）
+
+本案例使用 AgentScope **1.x** API（`ReActAgent` / `MsgHub`），与仓库根目录
+`agentscope>=2.0.12` 不兼容，必须使用独立虚拟环境：
 
 ```bash
-pip install agentscope
-pip install dashscope
-pip install pydantic
+cd code/chapter6/AgentScopeDemo
+uv venv --python 3.12 .venv-as1
+uv pip install --python .venv-as1/bin/python -r requirements.txt
 ```
 
-### 2. 配置环境变量
+> 不用手动执行也行：`main_cn.py` 内置了 `bootstrap_as1.py` 引导器，检测到
+> 当前解释器不是 1.x 时会**自动创建 `.venv-as1` 并安装依赖**，然后切换过去运行。
+>
+> 注意：`agentscope==1.0.21` 需要 `mcp<2`，否则 `agentscope` 导入时会把
+> `mcp 2.x` 的不兼容 API 带进来直接报 ImportError。
+> 另外它还会在包导入时 `import tqdm`（`agentscope.evaluate`），
+> 所以 `requirements.txt` 里显式列了 `tqdm`。
 
-设置阿里云 DashScope API Key：
+### 2. 配置模型（OpenAI 兼容，无需 DashScope）
+
+模型配置由 `model_config.py` 自动从**项目根目录 `.env`** 读取，按优先级：
+
+| 优先级 | 变量 |
+|---|---|
+| 1 | `AGENT_API_KEY` / `AGENT_BASE_URL` / `AGENT_MODEL_NAME` |
+| 2 | `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL_ID` |
+| 3 | `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `MODEL_NAME` |
+
+自检当前生效模型：
 
 ```bash
-# Linux/Mac
-export DASHSCOPE_API_KEY="your-api-key-here"
-
-# Windows PowerShell
-$env:DASHSCOPE_API_KEY="your-api-key-here"
-
-# Windows CMD
-set DASHSCOPE_API_KEY=your-api-key-here
+.venv-as1/bin/python model_config.py
 ```
 
-获取 API Key：https://dashscope.console.aliyun.com/apiKey
+> 模型默认使用非流式（`stream=False`）：agentscope 1.0.21 的流式解析在
+> OpenAI 兼容网关返回 `audio: null` 时会抛 `TypeError`。
 
 ### 3. 运行游戏
 
+三种方式任选，都无需手动切换解释器：
+
 ```bash
-python main_cn.py
+# 方式 1：一键脚本（环境不存在会自动创建）
+./run.sh
+
+# 方式 2：显式指定 1.x 解释器
+.venv-as1/bin/python main_cn.py
+
+# 方式 3：IDE 里直接 Run main_cn.py（用仓库根 .venv 也行）
+uv run .venv/bin/python main_cn.py
 ```
+
+> 💡 方式 3 能跑通是因为 `main_cn.py` 顶部调用了
+> `bootstrap_as1.ensure_agentscope_1x()`：检测到根 `.venv` 是
+> `agentscope 2.x` 时，会自动切换到 `.venv-as1` 重新执行脚本，
+> 因此不会再报 `ImportError: cannot import name 'ReActAgent' from 'agentscope.agent'`。
+> 若想强制报错而不是自动切换，可设置 `AGENTSCOPE_AS1_BOOTSTRAPPED=1`。
 
 ## 🎭 游戏角色说明
 

@@ -1,1 +1,11 @@
-agentscope==1.0.2
+# 本案例使用 AgentScope 1.x API（ReActAgent / MsgHub / fanout_pipeline）
+agentscope==1.0.21
+# agentscope 1.0.21 与 mcp 2.x 不兼容，必须锁在 1.x
+mcp<2
+# agentscope 的 WorkingMemory 依赖 SQLAlchemy 异步扩展
+sqlalchemy[asyncio]
+# 从 .env 读取模型配置
+python-dotenv
+# agentscope 1.0.21 的 agentscope/__init__.py 会 import evaluate 子模块，
+# 该子模块在模块级 import tqdm，缺失会导致 `import agentscope` 直接失败
+tqdm

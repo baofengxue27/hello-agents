@@ -2,7 +2,7 @@
 """三国狼人杀游戏工具函数"""
 import asyncio
 import random
-from typing import List, Dict, Optional, Any
+from typing import Any
 from collections import Counter
 
 from agentscope.agent import AgentBase
@@ -19,25 +19,28 @@ CHINESE_NAMES = [
 ]
 
 
-def get_chinese_name(character: str = None) -> str:
+def get_chinese_name(character: str | None = None) -> str:
     """获取中文角色名"""
     if character and character in CHINESE_NAMES:
         return character
     return random.choice(CHINESE_NAMES)
 
 
-def format_player_list(players: List[AgentBase], show_roles: bool = False) -> str:
+def format_player_list(players: list[AgentBase], show_roles: bool = False) -> str:
     """格式化玩家列表为中文显示"""
     if not players:
         return "无玩家"
     
     if show_roles:
-        return "、".join([f"{p.name}({getattr(p, 'role', '未知')})" for p in players])
+        return "、".join(
+            f"{getattr(p, 'name', '未知')}({getattr(p, 'role', '未知')})"
+            for p in players
+        )
     else:
-        return "、".join([p.name for p in players])
+        return "、".join([getattr(p, "name", "未知") for p in players])
 
 
-def majority_vote_cn(votes: Dict[str, str]) -> tuple[str, int]:
+def majority_vote_cn(votes: dict[str, str]) -> tuple[str, int]:
     """中文版多数投票统计"""
     if not votes:
         return "无人", 0
@@ -48,9 +51,12 @@ def majority_vote_cn(votes: Dict[str, str]) -> tuple[str, int]:
     return most_voted[0], most_voted[1]
 
 
-def check_winning_cn(alive_players: List[AgentBase], roles: Dict[str, str]) -> Optional[str]:
+def check_winning_cn(
+    alive_players: list[AgentBase],
+    roles: dict[str, str],
+) -> str | None:
     """检查中文版游戏胜利条件"""
-    alive_roles = [roles.get(p.name, "村民") for p in alive_players]
+    alive_roles = [roles.get(getattr(p, "name", "未知"), "村民") for p in alive_players]
     werewolf_count = alive_roles.count("狼人")
     villager_count = len(alive_roles) - werewolf_count
     
@@ -62,7 +68,7 @@ def check_winning_cn(alive_players: List[AgentBase], roles: Dict[str, str]) -> O
     return None
 
 
-def analyze_speech_pattern(speech: str) -> Dict[str, Any]:
+def analyze_speech_pattern(speech: str) -> dict[str, Any]:
     """分析发言模式（中文优化）"""
     analysis = {
         "word_count": len(speech),
@@ -100,7 +106,7 @@ class GameModerator(AgentBase):
     def __init__(self) -> None:
         super().__init__()
         self.name = "游戏主持人"
-        self.game_log: List[str] = []
+        self.game_log: list[str] = []
     
     async def announce(self, content: str) -> Msg:
         """发布游戏公告"""
@@ -123,7 +129,7 @@ class GameModerator(AgentBase):
         content = f"☀️ 第{round_num}天天亮了，请大家睁眼..."
         return await self.announce(content)
     
-    async def death_announcement(self, dead_players: List[str]) -> Msg:
+    async def death_announcement(self, dead_players: list[str]) -> Msg:
         """死亡公告"""
         if not dead_players:
             content = "昨夜平安无事，无人死亡。"
@@ -142,14 +148,14 @@ class GameModerator(AgentBase):
         return await self.announce(content)
 
 
-def format_player_list_str(players: List[str]) -> str:
+def format_player_list_str(players: list[str]) -> str:
     """格式化玩家姓名列表"""
     if not players:
         return "无人"
     return "、".join(players)
 
 
-def calculate_suspicion_score(player_name: str, game_history: List[Dict]) -> float:
+def calculate_suspicion_score(player_name: str, game_history: list[dict]) -> float:
     """计算玩家可疑度分数"""
     score = 0.0
     

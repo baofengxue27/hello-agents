@@ -1,1 +1,14 @@
-camel-ai==0.2.75
+# 本章依赖已写入仓库根目录 pyproject.toml（camel-ai>=0.2.90），
+# 用仓库根 .venv 直接运行即可，无需单独安装：
+#   uv run .venv/bin/python code/chapter6/CAMEL/DigitalBookWriting.py
+#
+# 注意点：
+# 1) 包名必须是 camel-ai（CAMEL-AI 多智能体框架），
+#    不是 PyPI 上的 camel（那是 YAML 序列化库，没有 camel.societies）。
+# 2) camel-ai 0.2.x 按 mcp v1 的 API 写（mcp.server.FastMCP），
+#    而本仓库 mcp 为 2.x（agentscope 要求 mcp>=2），
+#    因此脚本顶部有一段 FastMCP 兼容垫片；若单独建 venv，可改用 mcp<2 免垫片：
+#        uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python camel-ai==0.2.90 "mcp<2"
+camel-ai==0.2.90
+python-dotenv
+colorama
