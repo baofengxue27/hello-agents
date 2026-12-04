@@ -1,3 +1,6 @@
+# my_react_agent.py
+from hello_agents import Config, HelloAgentsLLM, Message, ReActAgent, ToolRegistry
+
 MY_REACT_PROMPT = """你是一个具备推理和行动能力的AI助手。你可以通过思考分析问题，然后调用合适的工具来获取信息，最终给出准确的答案。
 
 ## 可用工具
@@ -26,9 +29,6 @@ Action: 你决定采取的行动，必须是以下格式之一：
 现在开始你的推理和行动：
 """
 
-import re
-from typing import Optional, List, Tuple
-from hello_agents import ReActAgent, HelloAgentsLLM, Config, Message, ToolRegistry
 
 class MyReActAgent(ReActAgent):
     """
@@ -36,19 +36,29 @@ class MyReActAgent(ReActAgent):
     """
 
     def __init__(
-        self,
-        name: str,
-        llm: HelloAgentsLLM,
-        tool_registry: ToolRegistry,
-        system_prompt: Optional[str] = None,
-        config: Optional[Config] = None,
-        max_steps: int = 5,
-        custom_prompt: Optional[str] = None
+            self,
+            name: str,
+            llm: HelloAgentsLLM,
+            tool_registry: ToolRegistry,
+            system_prompt: str | None = None,
+            config: Config | None = None,
+            max_steps: int = 5,
+            custom_prompt: str | None = None
     ):
-        super().__init__(name, llm, system_prompt, config)
+        # 父类签名是 (name, llm, tool_registry, system_prompt, config, max_steps, custom_prompt)
+        # 必须显式传关键字参数，否则 tool_registry 会被 system_prompt 顶掉
+        super().__init__(
+            name=name,
+            llm=llm,
+            tool_registry=tool_registry,
+            system_prompt=system_prompt,
+            config=config,
+            max_steps=max_steps,
+            custom_prompt=custom_prompt,
+        )
         self.tool_registry = tool_registry
         self.max_steps = max_steps
-        self.current_history: List[str] = []
+        self.current_history: list[str] = []
         self.prompt_template = custom_prompt if custom_prompt else MY_REACT_PROMPT
         print(f"✅ {name} 初始化完成，最大步数: {max_steps}")
 
@@ -89,7 +99,11 @@ class MyReActAgent(ReActAgent):
             # 5. 执行工具调用
             if action:
                 tool_name, tool_input = self._parse_action(action)
-                observation = self.tool_registry.execute_tool(tool_name, tool_input)
+                if not tool_name or tool_input is None:
+                    # 模型输出格式不合规（缺少 Action / Action Input），本轮不执行工具
+                    observation = f"⚠️ 无法解析工具调用：{action}"
+                else:
+                    observation = self.tool_registry.execute_tool(tool_name, tool_input)
                 self.current_history.append(f"Action: {action}")
                 self.current_history.append(f"Observation: {observation}")
 

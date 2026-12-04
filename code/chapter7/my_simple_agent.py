@@ -1,7 +1,12 @@
 # my_simple_agent.py
-from typing import Optional, Iterator
-from hello_agents import SimpleAgent, HelloAgentsLLM, Config, Message
 import re
+from collections.abc import Generator, Iterator
+from typing import TYPE_CHECKING, Optional
+
+from hello_agents import Config, HelloAgentsLLM, Message, SimpleAgent
+
+if TYPE_CHECKING:  # 仅类型检查期导入，避免运行期循环依赖
+    from hello_agents import ToolRegistry
 
 class MySimpleAgent(SimpleAgent):
     """
@@ -145,7 +150,7 @@ class MySimpleAgent(SimpleAgent):
     def _execute_tool_call(self, tool_name: str, parameters: str) -> str:
         """执行工具调用"""
         if not self.tool_registry:
-            return f"❌ 错误：未配置工具注册表"
+            return "❌ 错误：未配置工具注册表"
 
         try:
             # 智能参数解析
@@ -193,7 +198,36 @@ class MySimpleAgent(SimpleAgent):
 
         return param_dict
     
-    def stream_run(self, input_text: str, **kwargs) -> Iterator[str]:
+    def _iter_stream_chunks(self, messages: list[dict], **kwargs) -> Iterator[str]:
+        """健壮的流式取词。
+
+        为什么不直接用 self.llm.stream_invoke：
+        框架内部写的是 chunk.choices[0].delta.content，而部分 OpenAI 兼容网关
+        （如 metarouter / 带 usage 统计的推理模型）会在末尾发送 choices 为空的
+        分片，此时会抛 IndexError: list index out of range。这里跳过空分片即可。
+        """
+        client = getattr(self.llm, "_client", None)
+        if client is None:  # 拿不到底层客户端时退回框架实现
+            yield from self.llm.stream_invoke(messages, **kwargs)
+            return
+
+        create_kwargs = {
+            "model": self.llm.model,
+            "messages": messages,
+            "stream": True,
+            "temperature": kwargs.get("temperature", self.llm.temperature),
+        }
+        if self.llm.max_tokens:
+            create_kwargs["max_tokens"] = self.llm.max_tokens
+
+        for chunk in client.chat.completions.create(**create_kwargs):
+            if not getattr(chunk, "choices", None):
+                continue  # 收尾 / usage 分片，没有 choices 字段
+            content = getattr(chunk.choices[0].delta, "content", None)
+            if content:
+                yield content
+
+    def stream_run(self, input_text: str, **kwargs) -> Generator[str, None, None]:
         """
         自定义的流式运行方法
         """
@@ -212,9 +246,15 @@ class MySimpleAgent(SimpleAgent):
         # 流式调用LLM
         full_response = ""
         print("📝 实时响应: ", end="")
-        for chunk in self.llm.stream_invoke(messages, **kwargs):
-            full_response += chunk
-            yield chunk
+        try:
+            for chunk in self._iter_stream_chunks(messages, **kwargs):
+                full_response += chunk
+                yield chunk
+        except Exception as exc:  # 流式链路异常（网关分片异常/网络抖动）时降级
+            print(f"\n⚠️ 流式响应失败，降级为非流式：{exc}")
+            full_response = self.llm.invoke(messages, **kwargs)
+            print(f"📝 完整响应: {full_response}")
+            yield full_response
 
         print()  # 换行
 

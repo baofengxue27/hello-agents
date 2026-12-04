@@ -1,4 +1,12 @@
 # test_my_calculator.py
+import pathlib
+import sys
+
+# 兼容 PyCharm「AI Profiler」等用 runpy.run_path() 启动的场景：
+# runpy 不会把脚本所在目录加入 sys.path，导致 import 同级模块（如 my_llm）失败。
+# 等价于 `python my_main.py` 时 sys.path[0] 的默认行为。
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
 from dotenv import load_dotenv
 from my_calculator_tool import create_calculator_registry
 
@@ -32,7 +40,7 @@ def test_with_simple_agent():
     from hello_agents import HelloAgentsLLM
 
     # 创建LLM客户端
-    llm = HelloAgentsLLM()
+    llm = HelloAgentsLLM(provider="auto")
 
     # 创建包含计算器的注册表
     registry = create_calculator_registry()

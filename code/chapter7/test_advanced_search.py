@@ -1,6 +1,14 @@
 # test_advanced_search.py
+import pathlib
+import sys
+
+# 兼容 PyCharm「AI Profiler」等用 runpy.run_path() 启动的场景：
+# runpy 不会把脚本所在目录加入 sys.path，导致 import 同级模块（如 my_llm）失败。
+# 等价于 `python my_main.py` 时 sys.path[0] 的默认行为。
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
 from dotenv import load_dotenv
-from my_advanced_search import create_advanced_search_registry, MyAdvancedSearchTool
+from my_advanced_search import MyAdvancedSearchTool, create_advanced_search_registry
 
 # 加载环境变量
 load_dotenv()

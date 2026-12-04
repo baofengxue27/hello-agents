@@ -1,8 +1,10 @@
 # my_calculator_tool.py
 import ast
-import operator
 import math
+import operator
+
 from hello_agents import ToolRegistry
+
 
 def my_calculate(expression: str) -> str:
     """简单的数学计算函数"""
@@ -40,6 +42,9 @@ def _eval_node(node, operators, functions):
         op = operators.get(type(node.op))
         return op(left, right)
     elif isinstance(node, ast.Call):
+        # 只解析函数名形式（sqrt(16)）；math.sqrt(16) 这类属性调用直接跳过
+        if not isinstance(node.func, ast.Name):
+            return None
         func_name = node.func.id
         if func_name in functions:
             args = [_eval_node(arg, operators, functions) for arg in node.args]

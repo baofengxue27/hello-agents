@@ -1,7 +1,8 @@
 # my_advanced_search.py
 import os
-from typing import Optional, List, Dict, Any
+
 from hello_agents import ToolRegistry
+
 
 class MyAdvancedSearchTool:
     """
@@ -30,7 +31,7 @@ class MyAdvancedSearchTool:
         # 检查SerpApi可用性
         if os.getenv("SERPAPI_API_KEY"):
             try:
-                import serpapi
+                import serpapi  # noqa: F401  仅用于探测库是否安装
                 self.search_sources.append("serpapi")
                 print("✅ SerpApi搜索源已启用")
             except ImportError:
