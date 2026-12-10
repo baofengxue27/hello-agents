@@ -174,9 +174,9 @@ def _require_env(name: str) -> str:
     return value
 
 
-API_KEY = _require_env("OPENAI_API_KEY")
-BASE_URL = _require_env("OPENAI_BASE_URL")
-MODEL_ID = _require_env("MODEL_NAME")
+API_KEY = _require_env("LLM_API_KEY")
+BASE_URL = _require_env("LLM_BASE_URL")
+MODEL_ID = _require_env("LLM_MODEL_ID")
 # os.environ['TAVILY_API_KEY'] = "YOUR_TAVILY_API_KEY"
 
 if not os.environ.get("TAVILY_API_KEY"):

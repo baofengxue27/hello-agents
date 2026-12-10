@@ -11,6 +11,8 @@
 """
 
 from dotenv import load_dotenv
+from gradio.themes.soft import Soft as SoftTheme
+
 load_dotenv()
 import os
 import time
@@ -245,8 +247,8 @@ class PDFLearningAssistant:
 
 def create_gradio_ui():
     """创建Gradio Web UI"""
-    # 全局助手实例
-    assistant_state = {"assistant": None}
+    # 全局助手实例（显式标注类型，避免静态检查推断为 None）
+    assistant_state: dict[str, PDFLearningAssistant | None] = {"assistant": None}
 
     def init_assistant(user_id: str) -> str:
         """初始化助手"""
@@ -273,9 +275,12 @@ def create_gradio_ui():
             return f"❌ {result['message']}"
 
     def chat(message: str, history: List) -> Tuple[str, List]:
-        """聊天功能"""
+        """聊天功能（兼容 Gradio 6 的 messages 格式历史）"""
+        history = list(history or [])
         if assistant_state["assistant"] is None:
-            return "", history + [[message, "❌ 请先初始化助手并加载文档"]]
+            history.append({"role": "user", "content": message})
+            history.append({"role": "assistant", "content": "❌ 请先初始化助手并加载文档"})
+            return "", history
 
         if not message.strip():
             return "", history
@@ -290,7 +295,8 @@ def create_gradio_ui():
             response = assistant_state["assistant"].ask(message)
             response = f"💡 **回答**\n\n{response}"
 
-        history.append([message, response])
+        history.append({"role": "user", "content": message})
+        history.append({"role": "assistant", "content": response})
         return "", history
 
     def add_note_ui(note_content: str, concept: str) -> str:
@@ -335,7 +341,7 @@ def create_gradio_ui():
         return result
 
     # 创建Gradio界面
-    with gr.Blocks(title="智能文档问答助手", theme=gr.themes.Soft()) as demo:
+    with gr.Blocks(title="智能文档问答助手") as demo:
         gr.Markdown("""
         # 📚 智能文档问答助手
 
@@ -373,8 +379,7 @@ def create_gradio_ui():
             gr.Markdown("### 向文档提问或回顾学习历程")
             chatbot = gr.Chatbot(
                 label="对话历史",
-                height=400,
-                bubble_full_width=False
+                height=400
             )
             with gr.Row():
                 msg_input = gr.Textbox(
@@ -439,7 +444,8 @@ def main():
         server_name="0.0.0.0",
         server_port=7860,
         share=False,
-        show_error=True
+        show_error=True,
+        theme=SoftTheme()
     )
 
 
