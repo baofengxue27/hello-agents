@@ -32,8 +32,13 @@ import time
 
 # 导入 CodebaseMaintainer
 import sys
-sys.path.append('.')
+# 将脚本所在目录加入 sys.path（而非依赖当前工作目录），确保任意 cwd 下都能导入同目录模块
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(SCRIPT_DIR)
 from codebase_maintainer import CodebaseMaintainer
+
+# 示例代码库路径：基于脚本所在目录动态计算，避免硬编码开发者本机的绝对路径
+CODEBASE_PATH = os.path.join(SCRIPT_DIR, "codebase")
 
 
 def day_1_exploration(maintainer):
@@ -158,8 +163,7 @@ def demonstrate_cross_session_continuity():
     print("### 第一次会话 (session_1) ###")
     maintainer_1 = CodebaseMaintainer(
         project_name="demo_codebase",
-        #实际使用的时候替换代码路径
-        codebase_path="/Users/suntao/Documents/GitHub/hello-agents/code/chapter9/codebase",
+        codebase_path=CODEBASE_PATH,
         llm=HelloAgentsLLM()
     )
 
@@ -181,8 +185,7 @@ def demonstrate_cross_session_continuity():
     print("### 第二次会话 (session_2) ###")
     maintainer_2 = CodebaseMaintainer(
         project_name="demo_codebase",  # 同一个项目
-        #实际使用的时候替换代码路径
-        codebase_path="/Users/suntao/Documents/GitHub/hello-agents/code/chapter9/codebase",
+        codebase_path=CODEBASE_PATH,
         llm=HelloAgentsLLM()
     )
 
@@ -215,8 +218,7 @@ def demonstrate_tool_synergy():
 
     maintainer = CodebaseMaintainer(
         project_name="synergy_demo",
-        #实际使用的时候替换代码路径
-        codebase_path="/Users/suntao/Documents/GitHub/hello-agents/code/chapter9/codebase",
+        codebase_path=CODEBASE_PATH,
         llm=HelloAgentsLLM()
     )
 
@@ -249,7 +251,7 @@ def main():
     
     print("\n✨ 核心特性：Agent 自主决策")
     print("💡 使用我们在 chapter9 创建的示例代码库")
-    print("📁 代码库路径: ./codebase")
+    print(f"📁 代码库路径: {CODEBASE_PATH}")
     print("📦 包含文件: data_processor.py, api_client.py, utils.py, models.py")
     print("\n🔧 Agent 可用工具：")
     print("   - TerminalTool: 执行 shell 命令")
@@ -263,8 +265,7 @@ def main():
     # 初始化助手
     maintainer = CodebaseMaintainer(
         project_name="demo_codebase",
-        #实际使用的时候替换代码路径
-        codebase_path="/Users/suntao/Documents/GitHub/hello-agents/code/chapter9/codebase",
+        codebase_path=CODEBASE_PATH,
         llm=HelloAgentsLLM()
     )
 
